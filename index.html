@@ -7,490 +7,860 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-color: #030712;
-            --card-bg: rgba(15, 23, 42, 0.78);
-            --accent-cyan: #06b6d4;
-            --accent-blue: #3b82f6;
-            --accent-green: #34d399;
-            --accent-amber: #fbbf24;
-            --accent-red: #f87171;
-            --text-main: #f8fafc;
-            --text-muted: #94a3b8;
+            --bg: #030712;
+            --bg-elevated: rgba(15, 23, 42, 0.72);
+            --border: rgba(148, 163, 184, 0.14);
+            --border-cyan: rgba(6, 182, 212, 0.35);
+            --cyan: #06b6d4;
+            --cyan-glow: rgba(6, 182, 212, 0.28);
+            --blue: #3b82f6;
+            --green: #34d399;
+            --amber: #fbbf24;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --dim: #64748b;
         }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
         body {
-            background-color: var(--bg-color);
-            color: var(--text-main);
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+            line-height: 1.6;
+            overflow-x: hidden;
             min-height: 100vh;
             background-image:
-                radial-gradient(circle at 50% 15%, rgba(6, 182, 212, 0.14) 0%, transparent 45%),
-                radial-gradient(circle at 50% 20%, #0f172a 0%, #030712 90%);
+                radial-gradient(ellipse 80% 50% at 50% -10%, rgba(6, 182, 212, 0.14), transparent),
+                radial-gradient(ellipse 60% 45% at 85% 30%, rgba(59, 130, 246, 0.08), transparent),
+                linear-gradient(rgba(148, 163, 184, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(148, 163, 184, 0.03) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+        }
+
+        .hud-cursor {
+            position: fixed;
+            width: 320px;
+            height: 320px;
+            border-radius: 50%;
+            pointer-events: none;
+            background: radial-gradient(circle, rgba(6, 182, 212, 0.08), transparent 65%);
+            transform: translate(-50%, -50%);
+            z-index: 0;
+            transition: opacity 0.25s ease;
+            opacity: 0;
+        }
+
+        @media (pointer: coarse) {
+            .hud-cursor {
+                display: none;
+            }
+        }
+
+        .container {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 0 24px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Navbar */
+        .nav-wrap {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            background: rgba(3, 7, 18, 0.72);
+            border-bottom: 1px solid var(--border);
+        }
+
+        nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 70px;
+            gap: 16px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: var(--text);
+            font-weight: 700;
+            font-size: 0.95rem;
+            letter-spacing: 0.02em;
+            white-space: nowrap;
+        }
+
+        .brand-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--cyan);
+            box-shadow: 0 0 12px var(--cyan);
+        }
+
+        .brand span {
+            color: var(--muted);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            font-weight: 400;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 28px;
+        }
+
+        .nav-links a {
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 0.88rem;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .nav-links a:hover {
+            color: var(--text);
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid var(--border);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            color: var(--muted);
+            white-space: nowrap;
+        }
+
+        .status-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--amber);
+            box-shadow: 0 0 8px var(--amber);
+        }
+
+        .status-dot.online {
+            background: var(--green);
+            box-shadow: 0 0 8px var(--green);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: transform 0.18s ease, box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--cyan), var(--blue));
+            color: #020617;
+            box-shadow: 0 4px 20px rgba(6, 182, 212, 0.28);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 26px rgba(6, 182, 212, 0.42);
+        }
+
+        .btn-ghost {
+            background: rgba(15, 23, 42, 0.6);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-ghost:hover {
+            border-color: var(--border-cyan);
+            background: rgba(15, 23, 42, 0.9);
+        }
+
+        /* Hero */
+        .hero {
+            padding: 84px 0 64px;
+            position: relative;
+            text-align: center;
+        }
+
+        .arc-wrapper {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -52%);
+            width: 520px;
+            height: 520px;
+            pointer-events: none;
+            opacity: 0.22;
+            z-index: 0;
+        }
+
+        .arc-ring {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            border: 1px solid transparent;
+        }
+
+        .arc-ring-1 {
+            border-top-color: var(--cyan);
+            border-bottom-color: var(--blue);
+            animation: spinSlow 24s linear infinite;
+        }
+
+        .arc-ring-2 {
+            inset: 42px;
+            border: 1px dashed rgba(6, 182, 212, 0.55);
+            animation: spinSlowReverse 34s linear infinite;
+        }
+
+        .arc-ring-3 {
+            inset: 96px;
+            border-left-color: rgba(59, 130, 246, 0.7);
+            border-right-color: rgba(6, 182, 212, 0.7);
+            animation: spinSlow 18s linear infinite;
+        }
+
+        @keyframes spinSlow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes spinSlowReverse {
+            from { transform: rotate(360deg); }
+            to { transform: rotate(0deg); }
+        }
+
+        .hero-inner {
+            position: relative;
+            z-index: 1;
+            max-width: 780px;
+            margin: 0 auto;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: rgba(6, 182, 212, 0.08);
+            border: 1px solid rgba(6, 182, 212, 0.28);
+            color: #67e8f9;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.74rem;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            margin-bottom: 24px;
+        }
+
+        h1 {
+            font-size: clamp(2.4rem, 5.4vw, 4.1rem);
+            font-weight: 800;
+            line-height: 1.08;
+            letter-spacing: -0.03em;
+            margin-bottom: 20px;
+        }
+
+        .gradient-text {
+            background: linear-gradient(90deg, #67e8f9 0%, #3b82f6 55%, #34d399 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .hero-sub {
+            font-size: clamp(1rem, 1.8vw, 1.16rem);
+            color: var(--muted);
+            max-width: 600px;
+            margin: 0 auto 32px;
+        }
+
+        .hero-actions {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-bottom: 42px;
+        }
+
+        .hero-actions .btn {
+            padding: 13px 24px;
+            font-size: 0.94rem;
+        }
+
+        /* Terminal Preview */
+        .terminal {
+            max-width: 680px;
+            margin: 0 auto;
+            background: rgba(9, 14, 28, 0.9);
+            border: 1px solid var(--border-cyan);
+            border-radius: 16px;
+            overflow: hidden;
+            text-align: left;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5), 0 0 40px rgba(6, 182, 212, 0.08);
+        }
+
+        .terminal-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 11px 16px;
+            background: rgba(15, 23, 42, 0.95);
+            border-bottom: 1px solid var(--border);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            color: var(--dim);
+        }
+
+        .term-dots {
+            display: flex;
+            gap: 6px;
+        }
+
+        .term-dots span {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: #334155;
+        }
+
+        .term-dots span:nth-child(1) { background: #ef4444; opacity: 0.7; }
+        .term-dots span:nth-child(2) { background: #f59e0b; opacity: 0.7; }
+        .term-dots span:nth-child(3) { background: #10b981; opacity: 0.7; }
+
+        .terminal-body {
+            padding: 18px 20px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            line-height: 1.75;
+            color: #cbd5e1;
+        }
+
+        .t-prompt { color: var(--cyan); }
+        .t-ok { color: var(--green); }
+        .t-warn { color: var(--amber); }
+        .t-dim { color: var(--dim); }
+
+        /* Stats strip */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin: 24px 0 88px;
+        }
+
+        .stat-card {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 20px 18px;
+            text-align: center;
+            backdrop-filter: blur(12px);
+        }
+
+        .stat-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 0.82rem;
+            color: var(--muted);
+        }
+
+        /* Sections */
+        section {
+            padding: 40px 0 72px;
+        }
+
+        .section-head {
+            text-align: center;
+            max-width: 620px;
+            margin: 0 auto 44px;
+        }
+
+        .section-tag {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.74rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--cyan);
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        h2 {
+            font-size: clamp(1.7rem, 3.2vw, 2.3rem);
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin-bottom: 12px;
+        }
+
+        .section-head p {
+            color: var(--muted);
+            font-size: 0.96rem;
+        }
+
+        /* Pipeline */
+        .pipeline-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .card {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 26px 24px;
+            backdrop-filter: blur(12px);
+            transition: border-color 0.25s ease, transform 0.25s ease;
+        }
+
+        .card:hover {
+            border-color: var(--border-cyan);
+            transform: translateY(-3px);
+        }
+
+        .step-num {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.76rem;
+            color: var(--cyan);
+            background: rgba(6, 182, 212, 0.1);
+            border: 1px solid rgba(6, 182, 212, 0.25);
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 999px;
+            margin-bottom: 16px;
+        }
+
+        .card h3 {
+            font-size: 1.12rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .card p {
+            color: var(--muted);
+            font-size: 0.91rem;
+        }
+
+        .card code {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8em;
+            color: #67e8f9;
+            background: rgba(6, 182, 212, 0.08);
+            padding: 1px 6px;
+            border-radius: 5px;
+        }
+
+        /* Features 2x2 */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .feature-card {
             display: flex;
             flex-direction: column;
+            gap: 8px;
+        }
+
+        .feature-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            display: grid;
+            place-items: center;
+            background: linear-gradient(135deg, rgba(6, 182, 212, 0.18), rgba(59, 130, 246, 0.14));
+            border: 1px solid rgba(6, 182, 212, 0.28);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.82rem;
+            color: #67e8f9;
+            margin-bottom: 6px;
+        }
+
+        /* Tech Stack */
+        .stack-wrap {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            max-width: 780px;
+            margin: 0 auto;
+        }
+
+        .stack-pill {
+            padding: 9px 16px;
+            border-radius: 999px;
+            background: rgba(15, 23, 42, 0.78);
+            border: 1px solid var(--border);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            color: #e2e8f0;
+            transition: border-color 0.2s, color 0.2s;
+        }
+
+        .stack-pill:hover {
+            border-color: var(--cyan);
+            color: #67e8f9;
+        }
+
+        /* CTA Banner */
+        .cta-banner {
+            background: linear-gradient(135deg, rgba(6, 182, 212, 0.12), rgba(59, 130, 246, 0.1));
+            border: 1px solid var(--border-cyan);
+            border-radius: 22px;
+            padding: 48px 32px;
+            text-align: center;
+            margin: 24px 0 64px;
+            backdrop-filter: blur(14px);
+        }
+
+        .cta-banner h2 {
+            margin-bottom: 12px;
+        }
+
+        .cta-banner p {
+            color: var(--muted);
+            max-width: 520px;
+            margin: 0 auto 28px;
+        }
+
+        .cta-actions {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        /* Footer */
+        footer {
+            border-top: 1px solid var(--border);
+            padding: 28px 0 40px;
+            display: flex;
             align-items: center;
-            padding: 28px 20px 44px;
-            overflow-x: hidden;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+            font-size: 0.84rem;
+            color: var(--dim);
         }
 
-        /* Custom Glowing HUD Cursor (desktop pointer only) */
-        .custom-cursor {
-            position: fixed; top: 0; left: 0; width: 10px; height: 10px;
-            background: var(--accent-cyan); border-radius: 50%; pointer-events: none;
-            transform: translate(-50%, -50%);
-            box-shadow: 0 0 10px var(--accent-cyan), 0 0 20px var(--accent-cyan);
-            transition: width 0.2s, height 0.2s, background-color 0.2s; z-index: 9999;
+        .footer-links {
+            display: flex;
+            gap: 20px;
         }
-        .custom-cursor-ring {
-            position: fixed; top: 0; left: 0; width: 34px; height: 34px;
-            border: 1px solid rgba(6, 182, 212, 0.45); border-radius: 50%; pointer-events: none;
-            transform: translate(-50%, -50%); transition: width 0.2s, height 0.2s, border-color 0.2s; z-index: 9998;
-        }
-        body.hovering .custom-cursor { width: 18px; height: 18px; background: #3b82f6; box-shadow: 0 0 16px #3b82f6; }
-        body.hovering .custom-cursor-ring { width: 48px; height: 48px; border-color: #3b82f6; }
-        @media (hover: none) and (pointer: coarse) { .custom-cursor, .custom-cursor-ring { display: none; } }
 
-        .container { width: 100%; max-width: 920px; z-index: 10; }
-        nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; gap: 14px; flex-wrap: wrap; }
-        .logo { font-weight: 800; font-size: 1.15rem; color: #fff; font-family: 'JetBrains Mono', monospace; letter-spacing: 0.8px; }
-        .logo span { color: var(--accent-cyan); }
+        .footer-links a {
+            color: var(--muted);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
 
-        /* Status Pill */
-        .status-pill {
-            display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px;
-            border-radius: 999px; font-size: 0.78rem; font-weight: 600; font-family: 'JetBrains Mono', monospace;
-            background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(255, 255, 255, 0.1);
-            color: var(--text-muted); transition: all 0.25s ease;
+        .footer-links a:hover {
+            color: var(--cyan);
         }
-        .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent-amber); box-shadow: 0 0 8px var(--accent-amber); }
-        .status-pill.online { color: var(--accent-green); border-color: rgba(52, 211, 153, 0.35); background: rgba(6, 78, 59, 0.25); }
-        .status-pill.online .status-dot { background: var(--accent-green); box-shadow: 0 0 8px var(--accent-green); }
-        .status-pill.waking .status-dot { animation: pulse-dot 1.2s ease-in-out infinite; }
-        .status-pill.error { color: var(--accent-red); border-color: rgba(248, 113, 113, 0.35); background: rgba(127, 29, 29, 0.25); }
-        .status-pill.error .status-dot { background: var(--accent-red); box-shadow: 0 0 8px var(--accent-red); }
-        @keyframes pulse-dot { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.35; transform: scale(0.8); } }
 
-        /* Wake-up Banner */
-        .wake-banner {
-            display: none; align-items: center; justify-content: space-between; gap: 14px;
-            padding: 14px 20px; border-radius: 14px; background: rgba(15, 23, 42, 0.88);
-            border: 1px solid rgba(251, 191, 36, 0.32); margin-bottom: 20px; flex-wrap: wrap;
+        /* Reveal */
+        .reveal {
+            opacity: 0;
+            transform: translateY(18px);
+            transition: opacity 0.55s ease, transform 0.55s ease;
         }
-        .wake-banner.visible { display: flex; }
-        .wake-banner.error { border-color: rgba(248, 113, 113, 0.4); }
-        .wake-banner-text { font-size: 0.88rem; color: #e2e8f0; line-height: 1.45; }
-        .wake-banner-text small { display: block; color: var(--text-muted); font-size: 0.8rem; margin-top: 2px; }
 
-        /* JARVIS Glowing Ring Header */
-        .jarvis-header { display: flex; flex-direction: column; align-items: center; text-align: center; margin-bottom: 26px; }
-        .jarvis-ring-container { position: relative; width: 88px; height: 88px; display: flex; justify-content: center; align-items: center; margin-bottom: 14px; }
-        .jarvis-ring { position: absolute; width: 100%; height: 100%; border: 2px dashed rgba(6, 182, 212, 0.4); border-radius: 50%; animation: spin 10s linear infinite; }
-        .jarvis-ring-outer { position: absolute; width: 120%; height: 120%; border: 1px solid rgba(59, 130, 246, 0.3); border-radius: 50%; border-top-color: var(--accent-cyan); animation: spin-reverse 6s linear infinite; }
-        .jarvis-core {
-            width: 44px; height: 44px; background: radial-gradient(circle, var(--accent-cyan) 0%, var(--accent-blue) 100%);
-            border-radius: 50%; box-shadow: 0 0 25px var(--accent-cyan), 0 0 50px rgba(59, 130, 246, 0.55);
-            animation: pulse-core 2s ease-in-out infinite alternate;
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
         }
-        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-        @keyframes spin-reverse { 0% { transform: rotate(0deg); } 100% { transform: rotate(-360deg); } }
-        @keyframes pulse-core { 0% { transform: scale(0.92); box-shadow: 0 0 15px var(--accent-cyan); } 100% { transform: scale(1.08); box-shadow: 0 0 34px var(--accent-cyan), 0 0 56px var(--accent-blue); } }
 
-        .header-title {
-            font-size: 2.3rem; font-weight: 800; margin-bottom: 6px; letter-spacing: -0.02em;
-            background: linear-gradient(135deg, #22d3ee 0%, #3b82f6 100%);
-            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        @media (max-width: 900px) {
+            .pipeline-grid { grid-template-columns: 1fr; }
+            .features-grid { grid-template-columns: 1fr; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .nav-links { display: none; }
         }
-        .header-sub { color: var(--text-muted); font-size: 0.96rem; max-width: 560px; }
 
-        /* Glass Cards */
-        .glass-card {
-            background: var(--card-bg); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(6, 182, 212, 0.18); border-radius: 20px; padding: 24px;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.55), 0 0 24px rgba(6, 182, 212, 0.04); margin-bottom: 20px;
+        @media (max-width: 520px) {
+            .hero { padding: 56px 0 44px; }
+            .status-pill { display: none; }
+            .stats-grid { grid-template-columns: 1fr 1fr; }
+            .cta-banner { padding: 36px 20px; }
         }
-        .card-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
-        .card-title { font-size: 0.95rem; font-weight: 700; color: #fff; font-family: 'JetBrains Mono', monospace; letter-spacing: 0.04em; }
-
-        .doc-badge {
-            font-size: 0.78rem; font-family: 'JetBrains Mono', monospace; color: var(--text-muted);
-            background: rgba(3, 7, 18, 0.65); border: 1px solid rgba(255, 255, 255, 0.08);
-            padding: 4px 10px; border-radius: 999px;
-        }
-        .doc-badge.loaded { color: var(--accent-green); border-color: rgba(52, 211, 153, 0.3); }
-
-        /* Upload Section */
-        .upload-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
-        input[type="file"] {
-            color: var(--text-muted); font-size: 0.88rem; flex: 1; min-width: 200px;
-            background: rgba(3, 7, 18, 0.5); border: 1px dashed rgba(6, 182, 212, 0.3);
-            padding: 8px 12px; border-radius: 10px;
-        }
-        .upload-btn {
-            background: linear-gradient(135deg, #06b6d4 0%, #3b82f6 100%); color: #fff; border: none;
-            padding: 10px 20px; border-radius: 10px; font-weight: 600; font-size: 0.9rem; cursor: pointer;
-            transition: all 0.25s ease; box-shadow: 0 0 15px rgba(6, 182, 212, 0.28);
-        }
-        .upload-btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 0 24px rgba(6, 182, 212, 0.5); }
-        .upload-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-        .btn-ghost {
-            background: rgba(51, 65, 85, 0.45); color: #e2e8f0; border: 1px solid rgba(255, 255, 255, 0.14);
-            padding: 9px 14px; border-radius: 10px; font-size: 0.82rem; font-weight: 600; cursor: pointer;
-            transition: all 0.2s ease;
-        }
-        .btn-ghost:hover:not(:disabled) { border-color: rgba(6, 182, 212, 0.45); color: #fff; }
-        .btn-ghost:disabled { opacity: 0.45; cursor: not-allowed; }
-        #upload-status { font-size: 0.84rem; color: var(--accent-green); margin-top: 10px; font-family: 'JetBrains Mono', monospace; min-height: 18px; }
-
-        /* Chat Container */
-        .chat-container { display: flex; flex-direction: column; height: 420px; }
-        .chat-box {
-            flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 12px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.06); margin-bottom: 14px; scroll-behavior: smooth;
-        }
-        .message {
-            max-width: 82%; padding: 12px 16px; border-radius: 14px;
-            font-size: 0.92rem; line-height: 1.55; white-space: pre-wrap; word-wrap: break-word;
-        }
-        .message.user {
-            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); color: #fff;
-            align-self: flex-end; border-bottom-right-radius: 4px; box-shadow: 0 0 15px rgba(37, 99, 235, 0.28);
-        }
-        .message.ai {
-            background: rgba(30, 41, 59, 0.85); color: #f8fafc; align-self: flex-start;
-            border-bottom-left-radius: 4px; border: 1px solid rgba(6, 182, 212, 0.2);
-            font-family: 'JetBrains Mono', monospace; font-size: 0.86rem;
-        }
-        .message.error { color: var(--accent-red); border-color: rgba(248, 113, 113, 0.35); }
-        .message.loading { color: var(--text-muted); font-style: italic; }
-
-        /* Input Bar */
-        .chat-input-row { display: flex; gap: 10px; }
-        .chat-input {
-            flex: 1; background: #0b0f19; border: 1px solid rgba(6, 182, 212, 0.3);
-            border-radius: 12px; padding: 12px 16px; color: #fff; font-size: 0.94rem; outline: none;
-            transition: border-color 0.25s, box-shadow 0.25s;
-        }
-        .chat-input:focus { border-color: var(--accent-cyan); box-shadow: 0 0 14px rgba(6, 182, 212, 0.28); }
-        .send-btn {
-            background: var(--accent-cyan); color: #030712; border: none; padding: 0 22px;
-            border-radius: 12px; font-weight: 700; font-size: 0.88rem; cursor: pointer;
-            transition: all 0.25s ease; box-shadow: 0 0 14px rgba(6, 182, 212, 0.35);
-        }
-        .send-btn:hover:not(:disabled) { background: #22d3ee; transform: translateY(-1px); box-shadow: 0 0 22px rgba(6, 182, 212, 0.65); }
-        .send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
     </style>
 </head>
 <body>
+    <div class="hud-cursor" id="hudCursor"></div>
 
-<div class="custom-cursor"></div>
-<div class="custom-cursor-ring"></div>
-
-<div class="container">
-    <nav>
-        <div class="logo">JARVIS<span>.AI</span> // Lokesh.Dev</div>
-        <div id="api-status" class="status-pill waking" role="status" aria-live="polite">
-            <span class="status-dot"></span>
-            <span id="api-status-text">Connecting to API…</span>
+    <div class="nav-wrap">
+        <div class="container">
+            <nav>
+                <a class="brand" href="index.html">
+                    <span class="brand-dot"></span>
+                    JARVIS.AI <span>// Lokesh.Dev</span>
+                </a>
+                <div class="nav-links">
+                    <a href="#pipeline">Pipeline</a>
+                    <a href="#features">Features</a>
+                    <a href="#stack">Stack</a>
+                </div>
+                <div class="nav-right">
+                    <div class="status-pill" id="navStatusPill">
+                        <span class="status-dot" id="navStatusDot"></span>
+                        <span id="navStatusText">Checking API...</span>
+                    </div>
+                    <a class="btn btn-primary" href="assistant.html">Launch Assistant &rarr;</a>
+                </div>
+            </nav>
         </div>
-    </nav>
-
-    <div id="wake-banner" class="wake-banner" role="status">
-        <div class="wake-banner-text">
-            <strong id="wake-title">Waking up the Render RAG backend…</strong>
-            <small id="wake-subtitle">Free-tier services sleep after 15 minutes idle and usually respond within 30–60 seconds. Retrying automatically.</small>
-        </div>
-        <button class="btn-ghost" type="button" onclick="connectBackend()">Retry Now</button>
     </div>
 
-    <div class="jarvis-header">
-        <div class="jarvis-ring-container">
-            <div class="jarvis-ring-outer"></div>
-            <div class="jarvis-ring"></div>
-            <div class="jarvis-core"></div>
-        </div>
-        <h1 class="header-title">GenAI RAG Assistant</h1>
-        <p class="header-sub">Upload a text document and query it directly through a grounded Groq (GPT-OSS 120B) RAG pipeline—auto-waking Render on load.</p>
-    </div>
-
-    <div class="glass-card">
-        <div class="card-header">
-            <div class="card-title">01. INGEST KNOWLEDGE SOURCE (.TXT / .MD / .CSV)</div>
-            <div id="doc-badge" class="doc-badge">No document loaded</div>
-        </div>
-        <div class="upload-row">
-            <input type="file" id="docFile" accept=".txt,.md,.csv,text/plain">
-            <button id="uploadBtn" class="upload-btn" type="button" onclick="uploadDocument()">Initialize Indexing</button>
-            <button id="resetDocBtn" class="btn-ghost" type="button" onclick="resetDocument()">Clear Doc</button>
-        </div>
-        <div id="upload-status"></div>
-    </div>
-
-    <div class="glass-card">
-        <div class="card-header">
-            <div class="card-title">02. NEURAL CHAT INTERFACE</div>
-            <button class="btn-ghost" type="button" onclick="clearChat()">Clear Chat</button>
-        </div>
-        <div class="chat-container">
-            <div id="chatBox" class="chat-box">
-                <div class="message ai">JARVIS online. Upload a document above to index its context, then ask any question about it.</div>
+    <main class="container">
+        <header class="hero">
+            <div class="arc-wrapper" aria-hidden="true">
+                <div class="arc-ring arc-ring-1"></div>
+                <div class="arc-ring arc-ring-2"></div>
+                <div class="arc-ring arc-ring-3"></div>
             </div>
-            <div class="chat-input-row">
-                <input type="text" id="userInput" class="chat-input" placeholder="Ask something about your document…">
-                <button id="sendBtn" class="send-btn" type="button" onclick="sendMessage()">TRANSMIT</button>
+            <div class="hero-inner">
+                <div class="eyebrow">Retrieval-Augmented Generation &middot; Groq LPU</div>
+                <h1>Talk to Your Documents<br><span class="gradient-text">At Neural Speed.</span></h1>
+                <p class="hero-sub">
+                    Upload text, Markdown, or CSV files and interrogate them with grounded answers powered by
+                    FastAPI, LangChain chunking, and Groq's <code>openai/gpt-oss-120b</code> model.
+                </p>
+                <div class="hero-actions">
+                    <a class="btn btn-primary" href="assistant.html">Launch Assistant &rarr;</a>
+                    <a class="btn btn-ghost" href="#pipeline">Explore Pipeline</a>
+                </div>
+
+                <div class="terminal">
+                    <div class="terminal-bar">
+                        <div class="term-dots"><span></span><span></span><span></span></div>
+                        <span>jarvis-rag // live telemetry</span>
+                    </div>
+                    <div class="terminal-body" id="terminalBody">
+                        <div><span class="t-prompt">&gt;</span> GET /health <span class="t-dim">...</span> <span class="t-warn" id="termHealth">probing backend</span></div>
+                        <div><span class="t-prompt">&gt;</span> provider: <span class="t-ok" id="termProvider">groq</span> &middot; model: <span id="termModel">openai/gpt-oss-120b</span></div>
+                        <div><span class="t-prompt">&gt;</span> document_store: <span class="t-dim" id="termDoc">syncing active chunks...</span></div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="stats-grid reveal">
+            <div class="stat-card">
+                <div class="stat-value">600</div>
+                <div class="stat-label">Chunk Size (chars)</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">50</div>
+                <div class="stat-label">Chunk Overlap (chars)</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">120B</div>
+                <div class="stat-label">Groq GPT-OSS Model</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">1&times;</div>
+                <div class="stat-label">Unified Render Service</div>
             </div>
         </div>
+
+        <section id="pipeline" class="reveal">
+            <div class="section-head">
+                <span class="section-tag">Architecture</span>
+                <h2>Three-Stage RAG Pipeline</h2>
+                <p>Every uploaded file stays cleanly chunked and grounded before a prompt ever hits the model.</p>
+            </div>
+            <div class="pipeline-grid">
+                <article class="card">
+                    <span class="step-num">01 // INGEST</span>
+                    <h3>Upload &amp; Recursive Split</h3>
+                    <p>Accepts UTF-8 <code>.txt</code>, <code>.md</code>, and <code>.csv</code> documents via <code>POST /upload-doc</code> and splits text using LangChain's <code>RecursiveCharacterTextSplitter</code>.</p>
+                </article>
+                <article class="card">
+                    <span class="step-num">02 // INDEX</span>
+                    <h3>Live Context Store</h3>
+                    <p>Tracks active document metadata and chunk counts in real time through <code>GET /status</code> with instant teardown via <code>DELETE /reset-doc</code>.</p>
+                </article>
+                <article class="card">
+                    <span class="step-num">03 // SYNTHESIZE</span>
+                    <h3>Grounded Groq Q&amp;A</h3>
+                    <p>Routes questions through <code>POST /chat</code> with strict system-prompt grounding on the active document chunks using the official Groq Python SDK.</p>
+                </article>
+            </div>
+        </section>
+
+        <section id="features" class="reveal">
+            <div class="section-head">
+                <span class="section-tag">Engineering</span>
+                <h2>Built for Real Cloud Hosting</h2>
+                <p>Engineered to handle cold starts, fast deploys, and clean same-origin serving on Render.</p>
+            </div>
+            <div class="features-grid">
+                <article class="card feature-card">
+                    <div class="feature-icon">01</div>
+                    <h3>Auto-Wake Render Handshake</h3>
+                    <p>Both pages silently ping <code>/health</code> and the assistant HUD retries automatically with an elapsed wake timer—no manual Render dashboard visits.</p>
+                </article>
+                <article class="card feature-card">
+                    <div class="feature-icon">02</div>
+                    <h3>Single-Service Deployment</h3>
+                    <p>FastAPI serves <code>index.html</code>, <code>assistant.html</code>, and every API endpoint from the same origin, eliminating cross-origin deployment drift.</p>
+                </article>
+                <article class="card feature-card">
+                    <div class="feature-icon">03</div>
+                    <h3>Safe DOM Output Rendering</h3>
+                    <p>Model responses and error states render through <code>textContent</code> rather than raw HTML injection, keeping arbitrary uploaded content safe.</p>
+                </article>
+                <article class="card feature-card">
+                    <div class="feature-icon">04</div>
+                    <h3>Minimal 6-Package Build</h3>
+                    <p>Trimmed UTF-8 <code>requirements.txt</code> keeps Render installs lightweight, fast to rebuild, and straightforward to maintain.</p>
+                </article>
+            </div>
+        </section>
+
+        <section id="stack" class="reveal">
+            <div class="section-head">
+                <span class="section-tag">Stack</span>
+                <h2>Core Technologies</h2>
+                <p>Clean, modern Python backend paired with a dependency-free glassmorphic web UI.</p>
+            </div>
+            <div class="stack-wrap">
+                <span class="stack-pill">FastAPI</span>
+                <span class="stack-pill">Groq Python SDK</span>
+                <span class="stack-pill">openai/gpt-oss-120b</span>
+                <span class="stack-pill">LangChain Text Splitters</span>
+                <span class="stack-pill">Pydantic v2</span>
+                <span class="stack-pill">Uvicorn</span>
+                <span class="stack-pill">Vanilla HTML / CSS / JS</span>
+                <span class="stack-pill">Render Web Service</span>
+            </div>
+        </section>
+
+        <div class="cta-banner reveal">
+            <h2>Ready to Interrogate Your Docs?</h2>
+            <p>Open the JARVIS HUD, drop in a text, Markdown, or CSV file, and start asking grounded questions immediately.</p>
+            <div class="cta-actions">
+                <a class="btn btn-primary" href="assistant.html">Launch Assistant &rarr;</a>
+                <a class="btn btn-ghost" href="/docs">Open API Docs</a>
+            </div>
+        </div>
+    </main>
+
+    <div class="container">
+        <footer>
+            <div>Built by Are Lokesh Reddy &middot; JARVIS GenAI RAG Document Assistant</div>
+            <div class="footer-links">
+                <a href="assistant.html">Assistant</a>
+                <a href="/health">Health</a>
+                <a href="/docs">API Docs</a>
+            </div>
+        </footer>
     </div>
-</div>
 
-<script>
-    const API_URL = ""; // Same-origin: works automatically on Render and localhost
-
-    const MAX_RETRIES = 12;
-    let isConnected = false;
-    let wakeStartTime = null;
-    let elapsedInterval = null;
-
-    // Custom HUD Cursor Tracker
-    const cursor = document.querySelector('.custom-cursor');
-    const ring = document.querySelector('.custom-cursor-ring');
-    let mouseX = 0, mouseY = 0, ringX = 0, ringY = 0;
-
-    if (cursor && ring && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-        window.addEventListener('mousemove', (e) => {
-            mouseX = e.clientX;
-            mouseY = e.clientY;
-            cursor.style.left = `${mouseX}px`;
-            cursor.style.top = `${mouseY}px`;
-        });
-        function renderCursor() {
-            ringX += (mouseX - ringX) * 0.2;
-            ringY += (mouseY - ringY) * 0.2;
-            ring.style.left = `${ringX}px`;
-            ring.style.top = `${ringY}px`;
-            requestAnimationFrame(renderCursor);
+    <script>
+        // Desktop-only subtle HUD cursor glow
+        const hudCursor = document.getElementById('hudCursor');
+        if (hudCursor && window.matchMedia('(pointer: fine)').matches) {
+            window.addEventListener('mousemove', (e) => {
+                hudCursor.style.left = `${e.clientX}px`;
+                hudCursor.style.top = `${e.clientY}px`;
+                hudCursor.style.opacity = '1';
+            });
+            document.addEventListener('mouseleave', () => {
+                hudCursor.style.opacity = '0';
+            });
         }
-        requestAnimationFrame(renderCursor);
-        document.querySelectorAll('button, input, a').forEach(el => {
-            el.addEventListener('mouseenter', () => document.body.classList.add('hovering'));
-            el.addEventListener('mouseleave', () => document.body.classList.remove('hovering'));
-        });
-    }
 
-    function setStatus(state, label) {
-        const pill = document.getElementById('api-status');
-        const text = document.getElementById('api-status-text');
-        pill.className = `status-pill ${state}`;
-        text.innerText = label;
-    }
-
-    function showWakeBanner(visible, title, subtitle, isError = false) {
-        const banner = document.getElementById('wake-banner');
-        banner.className = `wake-banner${visible ? ' visible' : ''}${isError ? ' error' : ''}`;
-        if (title) document.getElementById('wake-title').innerText = title;
-        if (subtitle) document.getElementById('wake-subtitle').innerText = subtitle;
-    }
-
-    function setDocBadge(filename, chunkCount) {
-        const badge = document.getElementById('doc-badge');
-        if (filename && chunkCount > 0) {
-            badge.className = 'doc-badge loaded';
-            badge.innerText = `${filename} (${chunkCount} chunks)`;
-        } else {
-            badge.className = 'doc-badge';
-            badge.innerText = 'No document loaded';
-        }
-    }
-
-    function setControlsEnabled(enabled) {
-        document.getElementById('uploadBtn').disabled = !enabled;
-        document.getElementById('resetDocBtn').disabled = !enabled;
-        document.getElementById('sendBtn').disabled = !enabled;
-    }
-
-    async function fetchWithTimeout(url, options = {}, timeoutMs = 15000) {
-        const controller = new AbortController();
-        const id = setTimeout(() => controller.abort(), timeoutMs);
-        try {
-            return await fetch(url, { ...options, signal: controller.signal });
-        } finally {
-            clearTimeout(id);
-        }
-    }
-
-    function startElapsedTimer() {
-        wakeStartTime = Date.now();
-        clearInterval(elapsedInterval);
-        elapsedInterval = setInterval(() => {
-            if (isConnected) { clearInterval(elapsedInterval); return; }
-            const secs = Math.floor((Date.now() - wakeStartTime) / 1000);
-            if (secs >= 3) {
-                setStatus('waking', `Waking API (${secs}s)…`);
-                showWakeBanner(
-                    true,
-                    `Waking up the Render RAG backend (${secs}s elapsed)…`,
-                    'Free-tier services sleep after 15 minutes idle and usually respond within 30–60 seconds. Retrying automatically.'
-                );
-            }
-        }, 1000);
-    }
-
-    async function connectBackend() {
-        isConnected = false;
-        setControlsEnabled(false);
-        setStatus('waking', 'Connecting to API…');
-        startElapsedTimer();
-
-        for (let attempt = 1; attempt <= MAX_RETRIES; attempt++) {
-            try {
-                const healthRes = await fetchWithTimeout(`${API_URL}/health`, {}, 15000);
-                if (!healthRes.ok) throw new Error(`HTTP ${healthRes.status}`);
-                const healthData = await healthRes.json();
-
-                isConnected = true;
-                clearInterval(elapsedInterval);
-                setControlsEnabled(true);
-                showWakeBanner(false);
-
-                if (healthData.api_key_configured === false) {
-                    setStatus('error', 'Missing GROQ_API_KEY');
-                } else {
-                    setStatus('online', 'JARVIS Online');
+        // Scroll reveal
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    observer.unobserve(entry.target);
                 }
+            });
+        }, { threshold: 0.12 });
+        document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
 
-                // Sync active document status if available
-                try {
-                    const statusRes = await fetchWithTimeout(`${API_URL}/status`, {}, 10000);
-                    if (statusRes.ok) {
-                        const s = await statusRes.json();
-                        setDocBadge(s.filename, s.chunk_count);
+        // Silent backend warm-up and status check (same-origin)
+        const navDot = document.getElementById('navStatusDot');
+        const navText = document.getElementById('navStatusText');
+        const termHealth = document.getElementById('termHealth');
+        const termProvider = document.getElementById('termProvider');
+        const termModel = document.getElementById('termModel');
+        const termDoc = document.getElementById('termDoc');
+
+        async function prewarmBackend() {
+            try {
+                const res = await fetch('/health', { cache: 'no-store' });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const health = await res.json();
+
+                navDot.classList.add('online');
+                navText.textContent = 'API Online';
+                termHealth.textContent = '200 OK (online)';
+                termHealth.className = 't-ok';
+                if (health.provider) termProvider.textContent = health.provider;
+
+                const statusRes = await fetch('/status', { cache: 'no-store' });
+                if (statusRes.ok) {
+                    const st = await statusRes.json();
+                    if (st.model) termModel.textContent = st.model;
+                    if (st.document_name) {
+                        termDoc.textContent = `${st.document_name} (${st.chunk_count ?? 0} chunks)`;
+                        termDoc.className = 't-ok';
+                    } else {
+                        termDoc.textContent = 'ready (no document loaded yet)';
                     }
-                } catch {}
-                return;
+                }
             } catch {
-                const waitMs = Math.min(2000 * attempt, 6000);
-                if (attempt < MAX_RETRIES) await new Promise(r => setTimeout(r, waitMs));
+                navText.textContent = 'Waking on launch';
+                termHealth.textContent = 'standby (auto-wakes in assistant)';
+                termDoc.textContent = 'waiting for backend handshake';
             }
         }
 
-        clearInterval(elapsedInterval);
-        setStatus('error', 'API Offline');
-        setControlsEnabled(false);
-        showWakeBanner(
-            true,
-            'Could not reach the Render RAG backend.',
-            'It may still be finishing a cold start or rebuild. Click Retry Now to reconnect.',
-            true
-        );
-    }
-
-    function appendMessage(text, ...classes) {
-        const chatBox = document.getElementById('chatBox');
-        const msg = document.createElement('div');
-        msg.className = ['message', ...classes].join(' ');
-        msg.textContent = text;
-        chatBox.appendChild(msg);
-        chatBox.scrollTop = chatBox.scrollHeight;
-        return msg;
-    }
-
-    async function uploadDocument() {
-        const fileInput = document.getElementById('docFile');
-        const statusDiv = document.getElementById('upload-status');
-        const uploadBtn = document.getElementById('uploadBtn');
-
-        if (fileInput.files.length === 0) {
-            statusDiv.style.color = '#f87171';
-            statusDiv.innerText = 'ERROR: Select a .txt, .md, or .csv file first.';
-            return;
-        }
-
-        const formData = new FormData();
-        formData.append('file', fileInput.files[0]);
-
-        uploadBtn.disabled = true;
-        statusDiv.style.color = '#06b6d4';
-        statusDiv.innerText = 'Indexing document into memory chunks…';
-
-        try {
-            const res = await fetchWithTimeout(`${API_URL}/upload-doc`, {
-                method: 'POST',
-                body: formData,
-            }, 30000);
-            const data = await res.json();
-            if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
-
-            statusDiv.style.color = '#34d399';
-            statusDiv.innerText = `>> ${data.message}`;
-            setDocBadge(data.filename || fileInput.files[0].name, data.chunk_count || 0);
-        } catch (err) {
-            statusDiv.style.color = '#f87171';
-            statusDiv.innerText = `ERROR: ${err.message || 'Failed to connect to RAG backend.'}`;
-        } finally {
-            uploadBtn.disabled = !isConnected;
-        }
-    }
-
-    async function resetDocument() {
-        const statusDiv = document.getElementById('upload-status');
-        try {
-            const res = await fetchWithTimeout(`${API_URL}/reset-doc`, { method: 'DELETE' }, 10000);
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            document.getElementById('docFile').value = '';
-            setDocBadge(null, 0);
-            statusDiv.style.color = '#94a3b8';
-            statusDiv.innerText = '>> Knowledge base cleared.';
-        } catch {
-            statusDiv.style.color = '#f87171';
-            statusDiv.innerText = 'ERROR: Could not clear knowledge base.';
-        }
-    }
-
-    function clearChat() {
-        const chatBox = document.getElementById('chatBox');
-        chatBox.innerHTML = '';
-        appendMessage('Chat cleared. Upload a document or ask a new question.', 'ai');
-    }
-
-    async function sendMessage() {
-        const inputField = document.getElementById('userInput');
-        const sendBtn = document.getElementById('sendBtn');
-        const question = inputField.value.trim();
-        if (!question || !isConnected) return;
-
-        appendMessage(question, 'user');
-        inputField.value = '';
-        sendBtn.disabled = true;
-
-        const loadingEl = appendMessage('Computing neural response…', 'ai', 'loading');
-
-        try {
-            const res = await fetchWithTimeout(`${API_URL}/chat`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ question }),
-            }, 45000);
-            const data = await res.json();
-            loadingEl.remove();
-
-            if (!res.ok) {
-                appendMessage(`ERROR: ${data.detail || `HTTP ${res.status}`}`, 'ai', 'error');
-            } else {
-                appendMessage(data.answer || 'No response returned.', 'ai');
-            }
-        } catch {
-            loadingEl.remove();
-            appendMessage('ERROR: Neural link interrupted. Please try again.', 'ai', 'error');
-        } finally {
-            sendBtn.disabled = !isConnected;
-            inputField.focus();
-        }
-    }
-
-    document.getElementById('userInput').addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') sendMessage();
-    });
-
-    connectBackend();
-</script>
+        prewarmBackend();
+    </script>
 </body>
 </html>

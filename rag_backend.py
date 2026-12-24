@@ -11,11 +11,12 @@ from pydantic import BaseModel, Field
 
 BASE_DIR = Path(__file__).resolve().parent
 INDEX_FILE = BASE_DIR / "index.html"
+ASSISTANT_FILE = BASE_DIR / "assistant.html"
 
 app = FastAPI(
     title="JARVIS GenAI RAG Assistant API",
-    description="FastAPI backend serving the JARVIS UI and grounded Q&A via Groq.",
-    version="2.2.0",
+    description="FastAPI backend serving the JARVIS landing page, assistant UI, and grounded Q&A via Groq.",
+    version="2.3.0",
 )
 
 # allow_credentials must be False when allow_origins is ["*"]
@@ -41,11 +42,21 @@ class QueryRequest(BaseModel):
 
 
 @app.get("/", include_in_schema=False)
-def serve_frontend():
-    """Serve the JARVIS RAG HUD UI directly from Render (single-service deploy)."""
+@app.get("/index.html", include_in_schema=False)
+def serve_landing():
+    """Serve the JARVIS landing page directly from Render."""
     if INDEX_FILE.exists():
         return FileResponse(INDEX_FILE)
     return read_api_info()
+
+
+@app.get("/assistant", include_in_schema=False)
+@app.get("/assistant.html", include_in_schema=False)
+def serve_assistant():
+    """Serve the interactive JARVIS RAG assistant UI."""
+    if ASSISTANT_FILE.exists():
+        return FileResponse(ASSISTANT_FILE)
+    return serve_landing()
 
 
 @app.get("/api/info")
