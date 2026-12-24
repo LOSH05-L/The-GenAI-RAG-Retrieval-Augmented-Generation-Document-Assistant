@@ -13,7 +13,8 @@ A full-stack **Retrieval-Augmented Generation (RAG)** document assistant with a 
 
 | Method | Path | Purpose |
 | :--- | :--- | :--- |
-| `GET` | `/` | Service metadata |
+| `GET` | `/` | Serves the JARVIS HUD frontend (`index.html`) |
+| `GET` | `/api/info` | Service metadata |
 | `GET` | `/health` | Lightweight health check for Render & uptime monitors |
 | `GET` | `/status` | Current loaded document name, chunk count, provider, and model |
 | `POST` | `/upload-doc` | Upload and chunk a UTF-8 text document |

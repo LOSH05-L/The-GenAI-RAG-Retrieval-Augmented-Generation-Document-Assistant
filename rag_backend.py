@@ -1,15 +1,21 @@
 import os
 import traceback
+from pathlib import Path
+
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 from groq import Groq
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from pydantic import BaseModel, Field
 
+BASE_DIR = Path(__file__).resolve().parent
+INDEX_FILE = BASE_DIR / "index.html"
+
 app = FastAPI(
     title="JARVIS GenAI RAG Assistant API",
-    description="FastAPI backend for document chunking and grounded Q&A using Groq.",
-    version="2.1.0",
+    description="FastAPI backend serving the JARVIS UI and grounded Q&A via Groq.",
+    version="2.2.0",
 )
 
 # allow_credentials must be False when allow_origins is ["*"]
@@ -34,8 +40,16 @@ class QueryRequest(BaseModel):
     question: str = Field(..., min_length=1, max_length=4000)
 
 
-@app.get("/")
-def read_root():
+@app.get("/", include_in_schema=False)
+def serve_frontend():
+    """Serve the JARVIS RAG HUD UI directly from Render (single-service deploy)."""
+    if INDEX_FILE.exists():
+        return FileResponse(INDEX_FILE)
+    return read_api_info()
+
+
+@app.get("/api/info")
+def read_api_info():
     return {
         "service": "JARVIS GenAI RAG Assistant API",
         "version": app.version,
