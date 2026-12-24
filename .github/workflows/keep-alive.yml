@@ -1,0 +1,22 @@
+name: Keep Render RAG Backend Warm
+
+on:
+  schedule:
+    # Runs every 14 minutes to reduce Render free-tier cold starts.
+    # Add BACKEND_HEALTH_URL under Settings -> Secrets and variables -> Actions -> Variables.
+    - cron: "*/14 * * * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping backend /health endpoint
+        env:
+          BACKEND_HEALTH_URL: ${{ vars.BACKEND_HEALTH_URL }}
+        run: |
+          if [ -z "$BACKEND_HEALTH_URL" ]; then
+            echo "Set BACKEND_HEALTH_URL in Settings -> Secrets and variables -> Actions -> Variables."
+            exit 0
+          fi
+          curl --fail --silent --show-error --max-time 60 "$BACKEND_HEALTH_URL"
