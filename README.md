@@ -1,11 +1,11 @@
 # JARVIS GenAI RAG Document Assistant
 
-A full-stack **Retrieval-Augmented Generation (RAG)** document assistant with a futuristic glassmorphic **GitHub Pages** frontend (`index.html`) connected to a **FastAPI** backend (`rag_backend.py`) powered by **Groq** (`llama-3.3-70b-versatile`) and hosted on **Render**.
+A full-stack **Retrieval-Augmented Generation (RAG)** document assistant with a futuristic glassmorphic frontend (`index.html`) served directly by a **FastAPI** backend (`rag_backend.py`) powered by **Groq** (`openai/gpt-oss-120b`) and hosted on **Render**.
 
 ## Key Features
 
 - **Document Chunking:** Uses LangChain's `RecursiveCharacterTextSplitter` (600-character chunks, 50-character overlap) to split `.txt`, `.md`, and `.csv` uploads into queryable context.
-- **Grounded Groq Q&A:** Answers questions using the active document context via the official `groq` Python SDK (`GROQ_MODEL`, defaulting to `llama-3.3-70b-versatile`).
+- **Grounded Groq Q&A:** Answers questions using the active document context via the official `groq` Python SDK (`GROQ_MODEL`, defaulting to `openai/gpt-oss-120b`).
 - **Auto-Wake Render Client:** Automatically pings `/health` and retries on load with a live status pill, elapsed-time wake banner, and Retry button—no need to open Render manually.
 - **Safe Chat UI:** Uses `textContent` rendering, loading states, document chunk indicator, and a clear/reset control.
 
